@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespaces.yaml
+  - app/serviceaccount.yaml
+  - app/deployment.yaml
+  - app/service.yaml
+  - mysql/pvc.yaml
+  - mysql/statefulset.yaml
+  - mysql/service.yaml

@@ -1,0 +1,5 @@
+ALTER TABLE users ADD COLUMN auth_version BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE projects ADD COLUMN version BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE tasks ADD COLUMN version BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE comments ADD COLUMN version BIGINT NOT NULL DEFAULT 0;
+CREATE INDEX idx_refresh_tokens_expiry ON refresh_tokens (expires_at);

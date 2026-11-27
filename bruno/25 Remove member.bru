@@ -1,0 +1,21 @@
+meta {
+  name: Remove member
+  type: http
+  seq: 25
+}
+
+delete {
+  url: {{baseUrl}}/api/projects/{{projectId}}/members/{{memberUserId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{csrfToken}}
+}
+
+tests {
+  test("Expected HTTP status", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

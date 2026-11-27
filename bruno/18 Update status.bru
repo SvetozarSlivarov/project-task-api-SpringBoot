@@ -1,0 +1,32 @@
+meta {
+  name: Update status
+  type: http
+  seq: 18
+}
+
+patch {
+  url: {{baseUrl}}/api/projects/{{projectId}}/tasks/{{taskId}}/status
+  body: json
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{csrfToken}}
+  If-Match: "{{taskVersion}}"
+}
+
+body:json {
+  {
+    "status": "IN_PROGRESS"
+  }
+}
+
+script:post-response {
+  bru.setVar("taskVersion", res.getBody().version);
+}
+
+tests {
+  test("Expected HTTP status", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

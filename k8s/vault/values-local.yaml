@@ -1,0 +1,58 @@
+# TLS for the standalone Minikube Vault in namespace vault, preserving its file storage and PVC.
+global:
+  tlsDisable: false
+server:
+  dataStorage:
+    enabled: true
+    size: 1Gi
+  authDelegator:
+    enabled: true
+  updateStrategyType: RollingUpdate
+  standalone:
+    enabled: true
+    config: |
+      ui = true
+      listener "tcp" {
+        address = "[::]:8200"
+        tls_cert_file = "/vault/userconfig/vault-tls/tls.crt"
+        tls_key_file = "/vault/userconfig/vault-tls/tls.key"
+      }
+      storage "file" {
+        path = "/vault/data"
+      }
+  ha:
+    enabled: false
+  extraEnvironmentVars:
+    VAULT_CACERT: /vault/userconfig/vault-tls/ca.crt
+  extraVolumes:
+    - type: secret
+      name: vault-tls
+  service:
+    type: ClusterIP
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+injector:
+  enabled: true
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 1
+  affinity: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+ui:
+  enabled: true
+  serviceType: ClusterIP
+  externalPort: 8200
+  publishNotReadyAddresses: true
+  activeVaultPodOnly: false

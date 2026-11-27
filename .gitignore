@@ -4,6 +4,9 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+### Environment — never commit real credentials
+.env
+
 ### STS ###
 .apt_generated
 .classpath
@@ -31,3 +34,16 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local metadata, credentials and database backups
+.DS_Store
+.env.*
+!.env.example
+*.sql.gz
+backups/
+k8s/mysql/secret.local.yaml
+k8s/**/tls/
+*.key
+*.p12
+
+/.local-secrets/

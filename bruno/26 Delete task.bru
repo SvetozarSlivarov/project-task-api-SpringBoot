@@ -1,0 +1,22 @@
+meta {
+  name: Delete task
+  type: http
+  seq: 26
+}
+
+delete {
+  url: {{baseUrl}}/api/projects/{{projectId}}/tasks/{{taskId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{csrfToken}}
+  If-Match: "{{taskVersion}}"
+}
+
+tests {
+  test("Expected HTTP status", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

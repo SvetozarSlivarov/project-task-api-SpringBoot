@@ -1,0 +1,33 @@
+meta {
+  name: Update project
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/api/projects/{{projectId}}
+  body: json
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{csrfToken}}
+  If-Match: "{{projectVersion}}"
+}
+
+body:json {
+  {
+    "name": "Updated project",
+    "description": "Updated description"
+  }
+}
+
+script:post-response {
+  bru.setVar("projectVersion", res.getBody().version);
+}
+
+tests {
+  test("Expected HTTP status", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

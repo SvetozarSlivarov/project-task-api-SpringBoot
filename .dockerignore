@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+target
+**/.DS_Store
+.idea
+.codex
+.agents
+backups
+k8s
+
+.local-secrets

@@ -1,0 +1,22 @@
+meta {
+  name: Delete comment
+  type: http
+  seq: 24
+}
+
+delete {
+  url: {{baseUrl}}/api/projects/{{projectId}}/tasks/{{taskId}}/comments/{{commentId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{csrfToken}}
+  If-Match: "{{commentVersion}}"
+}
+
+tests {
+  test("Expected HTTP status", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

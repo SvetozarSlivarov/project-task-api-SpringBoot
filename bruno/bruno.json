@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Project Task Manager",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

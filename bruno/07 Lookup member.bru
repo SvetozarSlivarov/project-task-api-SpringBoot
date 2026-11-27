@@ -1,0 +1,21 @@
+meta {
+  name: Lookup member
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/users/lookup?email={{memberEmail}}
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("memberUserId", res.getBody().id);
+}
+
+tests {
+  test("Expected HTTP status", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Create comment
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/api/projects/{{projectId}}/tasks/{{taskId}}/comments
+  body: json
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "content": "Implementation is ready"
+  }
+}
+
+script:post-response {
+  bru.setVar("commentId", res.getBody().id); bru.setVar("commentVersion", res.getBody().version);
+}
+
+tests {
+  test("Expected HTTP status", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Create project
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/projects
+  body: json
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "name": "Review fixes",
+    "description": "Example collaboration project"
+  }
+}
+
+script:post-response {
+  bru.setVar("projectId", res.getBody().id); bru.setVar("projectVersion", res.getBody().version);
+}
+
+tests {
+  test("Expected HTTP status", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

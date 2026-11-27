@@ -1,0 +1,17 @@
+meta {
+  name: Summary
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{baseUrl}}/api/projects/{{projectId}}/summary
+  body: none
+  auth: none
+}
+
+tests {
+  test("Expected HTTP status", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
