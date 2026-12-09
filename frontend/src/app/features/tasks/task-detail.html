@@ -1,0 +1,81 @@
+<a class="back-link" [routerLink]="['/projects', ws.id, 'tasks']">← Tasks</a
+><app-error [message]="error()" [retryable]="true" (retry)="load()" />
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading task" />
+}
+@if (task(); as task) {
+  <header class="task-detail-header">
+    <div>
+      <span class="eyebrow">TASK #{{ task.id }}</span>
+      <h2>{{ task.title }}</h2>
+      <div class="actions">
+        <app-status [status]="task.status" /><app-priority [priority]="task.priority" />
+        @if (task.overdue) {
+          <span class="overdue-label">Overdue</span>
+        }
+      </div>
+    </div>
+    <div class="actions">
+      <a mat-stroked-button [routerLink]="['/projects', ws.id, 'tasks', task.id, 'edit']"
+        >Edit task</a
+      ><button mat-button (click)="remove()" [disabled]="busy() || !!latest()">Delete task</button>
+    </div>
+  </header>
+  @if (latest(); as current) {
+    <app-conflict
+      [draft]="{ Status: labels[status.value] }"
+      [current]="{ Title: current.title, Status: labels[current.status] }"
+      (keep)="resolve(false)"
+      (reload)="resolve(true)"
+    />
+  }
+  <div class="detail-grid">
+    <div>
+      <section class="surface task-description">
+        <h3>Description</h3>
+        <p class="pre-wrap">{{ task.description || 'No description added.' }}</p>
+      </section>
+      <app-comments [taskId]="task.id" />
+    </div>
+    <aside class="surface task-sidebar">
+      <h3>Details</h3>
+      <mat-form-field appearance="outline"
+        ><mat-label>Status</mat-label
+        ><mat-select [formControl]="status" [disabled]="busy() || !!latest()">
+          @for (value of statuses; track value) {
+            <mat-option [value]="value">{{ labels[value] }}</mat-option>
+          }
+        </mat-select></mat-form-field
+      ><button
+        mat-flat-button
+        class="full-width"
+        (click)="applyStatus()"
+        [disabled]="busy() || !!latest() || task.status === status.value"
+      >
+        Apply status
+      </button>
+      <dl class="metadata vertical">
+        <div>
+          <dt>Assignee</dt>
+          <dd>{{ ws.name(task.assigneeId) }}</dd>
+        </div>
+        <div>
+          <dt>Due date</dt>
+          <dd [class.red-text]="task.overdue">{{ task.dueDate || 'No date set' }}</dd>
+        </div>
+        <div>
+          <dt>Created by</dt>
+          <dd>{{ task.createdByDisplayName }}</dd>
+        </div>
+        <div>
+          <dt>Created</dt>
+          <dd>{{ task.createdAt | date: 'medium' }}</dd>
+        </div>
+        <div>
+          <dt>Last updated</dt>
+          <dd>{{ task.updatedAt | date: 'medium' }}</dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+}

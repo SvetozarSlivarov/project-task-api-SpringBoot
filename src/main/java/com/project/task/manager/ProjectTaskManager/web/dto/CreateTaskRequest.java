@@ -7,16 +7,17 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public record CreateTaskRequest(
-    @NotBlank(message = "Title is required")
-    @Size(max = 300, message = "Title must be at most 300 characters")
-    String title,
+        @NotBlank(message = "Title is required")
+        @Size(max = 300, message = "Title must be at most 300 characters")
+        String title,
 
-    @Size(max = 10000, message = "Description must be at most 10000 characters")
-    String description,
+        @Size(max = 10000, message = "Description must be at most 10000 characters")
+        String description,
 
-    TaskPriority priority,
+        TaskPriority priority,
 
-    Long assigneeId,
+        Long assigneeId,
 
-    LocalDate dueDate
-) {}
+        LocalDate dueDate
+) {
+}

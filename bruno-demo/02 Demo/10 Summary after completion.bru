@@ -1,0 +1,24 @@
+meta {
+  name: Summary after completion
+  type: http
+  seq: 10
+}
+
+get {
+  url: http://127.0.0.1:18080/api/projects/4/summary
+  body: none
+  auth: none
+}
+
+tests {
+  test("Expected HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Expected application behavior", function () {
+    const before = bru.getVar("summaryBefore");
+    expect(res.getBody().totalTasks).to.equal(before.totalTasks);
+    expect(res.getBody().completedTasks).to.equal(before.completedTasks + 1);
+    expect(res.getBody().overdueTasks).to.equal(before.overdueTasks - 1);
+  });
+}

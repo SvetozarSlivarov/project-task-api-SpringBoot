@@ -1,6 +1,7 @@
 package com.project.task.manager.ProjectTaskManager.service;
 
 import com.project.task.manager.ProjectTaskManager.web.validation.VersionPrecondition;
+
 import java.util.Locale;
 import java.util.stream.Collectors;
 
@@ -21,6 +22,7 @@ import com.project.task.manager.ProjectTaskManager.web.dto.UpdateProjectRequest;
 import com.project.task.manager.ProjectTaskManager.web.error.ConflictException;
 import com.project.task.manager.ProjectTaskManager.web.error.ForbiddenException;
 import com.project.task.manager.ProjectTaskManager.web.error.NotFoundException;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -41,11 +43,11 @@ public class ProjectService {
     private final Clock clock;
 
     public ProjectService(
-        ProjectRepository projectRepository,
-        ProjectMemberRepository projectMemberRepository,
-        UserRepository userRepository,
-        TaskRepository taskRepository,
-        Clock clock
+            ProjectRepository projectRepository,
+            ProjectMemberRepository projectMemberRepository,
+            UserRepository userRepository,
+            TaskRepository taskRepository,
+            Clock clock
     ) {
         this.projectRepository = projectRepository;
         this.projectMemberRepository = projectMemberRepository;
@@ -77,8 +79,8 @@ public class ProjectService {
         Page<Project> projects = projectRepository.findAllByMember(loadUser(callerId), pageable);
         if (projects.isEmpty()) return projects.map(project -> ProjectResponse.from(project, 0));
         var counts = projectMemberRepository.countForProjects(projects.stream().map(Project::getId).toList())
-            .stream().collect(Collectors.toMap(
-                ProjectMemberRepository.MemberCount::getProjectId, ProjectMemberRepository.MemberCount::getTotal));
+                .stream().collect(Collectors.toMap(
+                        ProjectMemberRepository.MemberCount::getProjectId, ProjectMemberRepository.MemberCount::getTotal));
         return projects.map(project -> ProjectResponse.from(project, Math.toIntExact(counts.getOrDefault(project.getId(), 0L))));
     }
 
@@ -101,13 +103,13 @@ public class ProjectService {
         LocalDate today = LocalDate.now(clock.withZone(ZoneOffset.UTC));
         var counts = taskRepository.summarize(projectId, callerId, today);
         return new ProjectSummaryResponse(projectId, counts.getTotalTasks(), counts.getCompletedTasks(),
-            counts.getOverdueTasks(), counts.getUndatedTasks(), counts.getMyOpenTasks());
+                counts.getOverdueTasks(), counts.getUndatedTasks(), counts.getMyOpenTasks());
     }
 
     @Transactional
     public ProjectResponse updateProject(Long callerId, Long projectId, UpdateProjectRequest request, String ifMatch) {
         Project project = projectRepository.findByIdForUpdate(projectId)
-            .orElseThrow(() -> new NotFoundException("Project not found"));
+                .orElseThrow(() -> new NotFoundException("Project not found"));
         User caller = loadUser(callerId);
         requireMember(project, caller);
         requireOwner(project, caller);
@@ -121,7 +123,7 @@ public class ProjectService {
     @Transactional
     public void deleteProject(Long callerId, Long projectId, String ifMatch) {
         Project project = projectRepository.findByIdForUpdate(projectId)
-            .orElseThrow(() -> new NotFoundException("Project not found"));
+                .orElseThrow(() -> new NotFoundException("Project not found"));
         User caller = loadUser(callerId);
         requireMember(project, caller);
         requireOwner(project, caller);
@@ -135,20 +137,20 @@ public class ProjectService {
         Project project = loadProject(projectId);
         requireMember(project, loadUser(callerId));
         return projectMemberRepository.findAllByProject(project).stream()
-            .map(ProjectMemberResponse::from)
-            .toList();
+                .map(ProjectMemberResponse::from)
+                .toList();
     }
 
     @Transactional
     public ProjectMemberResponse addMember(Long callerId, Long projectId, AddMemberRequest request) {
         Project project = projectRepository.findByIdForUpdate(projectId)
-            .orElseThrow(() -> new NotFoundException("Project not found"));
+                .orElseThrow(() -> new NotFoundException("Project not found"));
         User caller = loadUser(callerId);
         requireMember(project, caller);
         requireOwner(project, caller);
 
         User target = userRepository.findByEmail(request.email().trim().toLowerCase(Locale.ROOT))
-            .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
         if (projectMemberRepository.existsByProjectAndUser(project, target)) {
             throw new ConflictException("User is already a member of this project");
@@ -163,7 +165,7 @@ public class ProjectService {
     @Transactional
     public void removeMember(Long callerId, Long projectId, Long targetUserId) {
         Project project = projectRepository.findByIdForUpdate(projectId)
-            .orElseThrow(() -> new NotFoundException("Project not found"));
+                .orElseThrow(() -> new NotFoundException("Project not found"));
         User caller = loadUser(callerId);
         requireMember(project, caller);
         requireOwner(project, caller);
@@ -174,7 +176,7 @@ public class ProjectService {
 
         User target = loadUser(targetUserId);
         ProjectMember membership = projectMemberRepository.findByProjectAndUser(project, target)
-            .orElseThrow(() -> new NotFoundException("User is not a member of this project"));
+                .orElseThrow(() -> new NotFoundException("User is not a member of this project"));
 
         // Unassign this user from any tasks in the project before removing membership.
         projectMemberRepository.unassignUserFromProjectTasks(project, target, clock.instant());
@@ -187,12 +189,12 @@ public class ProjectService {
 
     private User loadUser(Long userId) {
         return userRepository.findById(userId)
-            .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
     private Project loadProject(Long projectId) {
         return projectRepository.findById(projectId)
-            .orElseThrow(() -> new NotFoundException("Project not found"));
+                .orElseThrow(() -> new NotFoundException("Project not found"));
     }
 
     private void requireMember(Project project, User user) {

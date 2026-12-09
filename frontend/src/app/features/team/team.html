@@ -1,0 +1,62 @@
+<header class="section-header">
+  <div>
+    <h2>The team</h2>
+    <p class="muted">{{ ws.members().length }} people moving this project forward.</p>
+  </div>
+</header>
+<app-error [message]="error()" [retryable]="true" (retry)="reload()" />
+@if (success()) {
+  <p class="success-banner" role="status">{{ success() }}</p>
+}
+@if (ws.owner()) {
+  <section class="surface add-member">
+    <h3>Add a member</h3>
+    <p class="muted">
+      Find a registered user by their email. Adding them gives immediate project access.
+    </p>
+    <form [formGroup]="form" (ngSubmit)="lookup()" class="inline-form">
+      <mat-form-field appearance="outline"
+        ><mat-label>Member email</mat-label
+        ><input matInput formControlName="email" type="email" autocomplete="off" /><mat-error>{{
+          message(form.controls.email)
+        }}</mat-error></mat-form-field
+      ><button mat-stroked-button type="submit" [disabled]="busy()">Find user</button>
+    </form>
+    @if (found(); as user) {
+      <div class="member-preview">
+        <span class="avatar">{{ user.displayName.slice(0, 1).toUpperCase() }}</span>
+        <div>
+          <strong>{{ user.displayName }}</strong>
+          <p class="muted">{{ user.email }}</p>
+        </div>
+        <button mat-flat-button (click)="add()" [disabled]="busy()">Add Member</button>
+      </div>
+    }
+  </section>
+}
+<section class="surface member-list" aria-label="Project members">
+  @for (member of ws.members(); track member.userId) {
+    <div class="member-row">
+      <span class="avatar">{{ member.displayName.slice(0, 1).toUpperCase() }}</span>
+      <div class="member-identity">
+        <strong
+          >{{ member.displayName
+          }}{{ member.userId === ws.auth.user()?.id ? ' (you)' : '' }}</strong
+        ><span class="muted">{{ member.email }}</span>
+      </div>
+      <span class="pill">{{
+        member.userId === ws.project()?.ownerId ? 'Owner' : 'Member'
+      }}</span><span class="muted joined">Joined {{ member.joinedAt | date: 'mediumDate' }}</span>
+      @if (ws.owner() && member.userId !== ws.project()?.ownerId) {
+        <button
+          mat-button
+          [attr.aria-label]="'Remove ' + member.displayName"
+          (click)="remove(member)"
+          [disabled]="busy()"
+        >
+          Remove
+        </button>
+      }
+    </div>
+  }
+</section>

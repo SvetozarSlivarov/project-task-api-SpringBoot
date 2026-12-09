@@ -1,6 +1,7 @@
 package com.project.task.manager.ProjectTaskManager.security;
 
 import com.project.task.manager.ProjectTaskManager.domain.User;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 

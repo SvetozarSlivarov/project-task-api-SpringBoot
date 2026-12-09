@@ -1,0 +1,4 @@
+<span [class]="'priority-badge priority-' + priority()"
+  >{{ priority() === 'HIGH' ? '↑' : priority() === 'LOW' ? '↓' : '−' }}
+  {{ priority().slice(0, 1) + priority().slice(1).toLowerCase() }}</span
+>

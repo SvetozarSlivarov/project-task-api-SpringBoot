@@ -4,6 +4,7 @@ import com.project.task.manager.ProjectTaskManager.domain.User;
 import com.project.task.manager.ProjectTaskManager.security.AppUserPrincipal;
 import com.project.task.manager.ProjectTaskManager.service.UserService;
 import com.project.task.manager.ProjectTaskManager.web.dto.UserResponse;
+
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

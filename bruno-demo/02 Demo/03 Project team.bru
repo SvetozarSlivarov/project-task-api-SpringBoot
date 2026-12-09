@@ -1,0 +1,21 @@
+meta {
+  name: Project team
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://127.0.0.1:18080/api/projects/4/members
+  body: none
+  auth: none
+}
+
+tests {
+  test("Expected HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Expected application behavior", function () {
+    expect(res.getBody().some(member => member.userId === 11)).to.equal(true);
+  });
+}

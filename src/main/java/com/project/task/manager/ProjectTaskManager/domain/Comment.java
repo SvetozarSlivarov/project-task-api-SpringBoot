@@ -11,7 +11,9 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "comments")
-@Getter @Setter @NoArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
 public class Comment {
 
     @Id

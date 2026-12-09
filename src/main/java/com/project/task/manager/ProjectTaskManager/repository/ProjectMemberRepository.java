@@ -1,11 +1,13 @@
 package com.project.task.manager.ProjectTaskManager.repository;
 
 import java.time.Instant;
+
 import org.springframework.data.jpa.repository.EntityGraph;
 
 import com.project.task.manager.ProjectTaskManager.domain.Project;
 import com.project.task.manager.ProjectTaskManager.domain.ProjectMember;
 import com.project.task.manager.ProjectTaskManager.domain.User;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -27,8 +29,10 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, Lo
 
     interface MemberCount {
         Long getProjectId();
+
         long getTotal();
     }
+
     @Query("SELECT pm.project.id AS projectId, COUNT(pm) AS total FROM ProjectMember pm WHERE pm.project.id IN :ids GROUP BY pm.project.id")
     List<MemberCount> countForProjects(@Param("ids") List<Long> ids);
 

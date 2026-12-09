@@ -114,3 +114,5 @@ Project, task, and comment responses include numeric version. Send it as a quote
 | 500 INTERNAL_ERROR | Unexpected server failure, logged internally |
 
 List responses use content, page, size, totalElements, and totalPages. Error responses use code, message, timestamp, and optional fieldErrors. Examples and the current response fields are available in the repository README and Bruno collection.
+
+Project responses include ownerDisplayName, task responses include createdByDisplayName, and comment responses include authorDisplayName. These additive fields retain readable attribution when a creator/author is no longer a project member. Existing IDs and numeric versions are unchanged.

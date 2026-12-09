@@ -4,10 +4,12 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.Clock;
@@ -22,8 +24,8 @@ public class JwtService {
     private final long accessTokenTtlSeconds;
 
     public JwtService(
-        @Value("${app.jwt.secret}") String secret,
-        @Value("${app.jwt.access-token-ttl-seconds:900}") long accessTokenTtlSeconds, Clock clock
+            @Value("${app.jwt.secret}") String secret,
+            @Value("${app.jwt.access-token-ttl-seconds:900}") long accessTokenTtlSeconds, Clock clock
     ) {
         if (secret.isBlank() || secret.startsWith("change-me") || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
             throw new IllegalArgumentException("JWT_SECRET must be a unique secret of at least 32 bytes");
@@ -39,26 +41,26 @@ public class JwtService {
     public String generateAccessToken(Long userId, String email, long authVersion) {
         Instant now = clock.instant();
         return Jwts.builder()
-            .subject(String.valueOf(userId))
-            .issuer("project-task-manager")
-            .id(UUID.randomUUID().toString())
-            .claim("ver", authVersion)
-            .claim("email", email)
-            .issuedAt(Date.from(now))
-            .expiration(Date.from(now.plusSeconds(accessTokenTtlSeconds)))
-            .signWith(signingKey)
-            .compact();
+                .subject(String.valueOf(userId))
+                .issuer("project-task-manager")
+                .id(UUID.randomUUID().toString())
+                .claim("ver", authVersion)
+                .claim("email", email)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusSeconds(accessTokenTtlSeconds)))
+                .signWith(signingKey)
+                .compact();
     }
 
     public Claims parseAccessToken(String token) {
         try {
             return Jwts.parser()
-                .verifyWith(signingKey)
-                .requireIssuer("project-task-manager")
-                .clock(() -> Date.from(clock.instant()))
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
+                    .verifyWith(signingKey)
+                    .requireIssuer("project-task-manager")
+                    .clock(() -> Date.from(clock.instant()))
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
         } catch (JwtException | IllegalArgumentException e) {
             throw new JwtException("Invalid or expired token", e);
         }

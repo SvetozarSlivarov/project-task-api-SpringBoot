@@ -1,0 +1,13 @@
+{
+  "version": "1",
+  "name": "Project Task Manager - Existing Data",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ],
+  "presets": {
+    "requestType": "http",
+    "requestUrl": "http://127.0.0.1:18080/api"
+  }
+}

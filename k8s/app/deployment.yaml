@@ -21,7 +21,6 @@ spec:
         vault.hashicorp.com/service: "https://task-manager-vault.vault.svc:8200"
         vault.hashicorp.com/tls-secret: "vault-ca"
         vault.hashicorp.com/ca-cert: "/vault/tls/ca.crt"
-        # Записва secrets като application.properties формат
         vault.hashicorp.com/agent-inject-secret-application.properties: "secret/data/task-manager/database"
         vault.hashicorp.com/agent-inject-template-application.properties: |
           {{- with secret "secret/data/task-manager/database" -}}

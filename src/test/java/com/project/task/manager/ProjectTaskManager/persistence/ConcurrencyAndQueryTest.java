@@ -135,6 +135,52 @@ class ConcurrencyAndQueryTest {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM comments", Long.class)).isZero();
     }
 
+    @Test void historicalNamesRemainReadableAfterMembershipRemoval() {
+        User owner = user("owner");
+        User member = user("member");
+        ProjectResponse project = projects.createProject(owner.getId(), new CreateProjectRequest("Names", null));
+        projects.addMember(owner.getId(), project.id(), new AddMemberRequest(member.getEmail()));
+        TaskResponse task = tasks.createTask(member.getId(), project.id(), new CreateTaskRequest("Created by member", null, null, null, null));
+        comments.createComment(member.getId(), project.id(), task.id(), new CreateCommentRequest("Historical comment"));
+        projects.removeMember(owner.getId(), project.id(), member.getId());
+
+        assertThat(projects.getVisibleProject(owner.getId(), project.id()).ownerDisplayName()).isEqualTo("owner");
+        assertThat(tasks.getTask(owner.getId(), project.id(), task.id()).createdByDisplayName()).isEqualTo("member");
+        assertThat(comments.listComments(owner.getId(), project.id(), task.id(), PageRequest.of(0, 20)).getContent())
+            .singleElement().extracting(CommentResponse::authorDisplayName).isEqualTo("member");
+    }
+
+    @Test void differentOwnersAndAuthorsDoNotIntroducePerRowQueries() {
+        User viewer = user("viewer");
+        for (int index = 0; index < 12; index++) {
+            User owner = user("owner" + index);
+            ProjectResponse project = projects.createProject(owner.getId(), new CreateProjectRequest("Project " + index, null));
+            projects.addMember(owner.getId(), project.id(), new AddMemberRequest(viewer.getEmail()));
+        }
+        var statistics = emf.unwrap(SessionFactory.class).getStatistics();
+        statistics.clear();
+        var projectsPage = projects.listMyProjects(viewer.getId(), PageRequest.of(0, 10));
+        assertThat(projectsPage.getContent()).allSatisfy(project -> assertThat(project.ownerDisplayName()).startsWith("owner"));
+        assertThat(statistics.getPrepareStatementCount()).isLessThanOrEqualTo(4);
+
+        ProjectResponse project = projects.createProject(viewer.getId(), new CreateProjectRequest("Authors", null));
+        TaskResponse discussion = tasks.createTask(viewer.getId(), project.id(), new CreateTaskRequest("Discussion", null, null, null, null));
+        for (int index = 0; index < 12; index++) {
+            User author = user("author" + index);
+            projects.addMember(viewer.getId(), project.id(), new AddMemberRequest(author.getEmail()));
+            tasks.createTask(author.getId(), project.id(), new CreateTaskRequest("Task " + index, null, null, null, null));
+            comments.createComment(author.getId(), project.id(), discussion.id(), new CreateCommentRequest("Comment " + index));
+        }
+        statistics.clear();
+        var taskPage = tasks.listTasks(viewer.getId(), project.id(), new TaskFilterRequest(null, null, null, null, null, null, null), "createdAt,desc", PageRequest.of(0, 10));
+        assertThat(taskPage.getContent()).allSatisfy(task -> assertThat(task.createdByDisplayName()).isNotBlank());
+        assertThat(statistics.getPrepareStatementCount()).isLessThanOrEqualTo(4);
+        statistics.clear();
+        var commentPage = comments.listComments(viewer.getId(), project.id(), discussion.id(), PageRequest.of(0, 10));
+        assertThat(commentPage.getContent()).allSatisfy(comment -> assertThat(comment.authorDisplayName()).startsWith("author"));
+        assertThat(statistics.getPrepareStatementCount()).isLessThanOrEqualTo(5);
+    }
+
     private static void await(CountDownLatch latch) {
         try {
             if (!latch.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Timed out waiting for test coordination");

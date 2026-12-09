@@ -42,3 +42,29 @@ The deployed runtime configuration digest matched the tested Docker build. All 2
 The old Vault release was retired after verification, while the original encrypted PVC was retained. The final verification users were removed after the collection deleted its own project. No secret headers or request/response bodies were included in collection reports.
 
 The local UI, dedicated namespace, TLS, preserved recovery credentials, and recovery/archive locations are documented in VAULT.md and CURRENT_STATE.md.
+
+## Frontend integration and release — 2026-11-30
+
+| Check | Result |
+|---|---|
+| Maven verification with additive display-name DTOs | 115 tests, no failures/errors/skips; 98.1% line and 88.6% branch coverage |
+| Historical names and bounded queries | Five ConcurrencyAndQueryTest cases passed |
+| Angular lint | Passed |
+| Angular unit/component tests | 11 passed: CSRF, concurrent refresh, login invalidation, request versions, validation, preserved conflict drafts |
+| Angular production build | Passed; initial bundle about 346 kB raw / 91 kB estimated transfer |
+| Isolated real-backend Playwright suite | Nine Chromium workflows passed |
+| Desktop/mobile accessibility | No serious or critical axe violations on the checked screens; styles and page overflow checked |
+| Visual verification | Desktop overview/board and populated mobile board inspected |
+| Container stack | Read-only API/web filesystems, same-origin proxy, healthy disposable MySQL/API/web services |
+| Kubernetes | Base/local rendering, server dry run, API and web rollouts passed |
+| Minikube browser smoke | Registration/login, task/comment/status, summaries, styles, deep-link reload, deletion and logout passed |
+| Deployed artifacts | API jar and web index SHA-256 values matched the tested image files |
+| Verification cleanup | Temporary Minikube projects and both smoke accounts removed; remaining smoke-user count zero |
+
+Browser workflows exercise owner/member/outsider permissions, membership removal and unassignment, safe comment text, author controls, task/comment version conflicts, more than one board/discussion page, literal search/date filters, transport failure draft preservation, multiple tabs, a separate browser device, account switching, and refresh fallback with Web Locks disabled.
+
+The browser fixture uses compose.e2e.yaml with a disposable MySQL tmpfs and test-only secrets. It does not use the development or Minikube database. The Minikube smoke uses only its own temporary resources. Reports and screenshots are in frontend/playwright-report and frontend/test-results, both ignored by Git. The deployment smoke script is frontend/scripts/smoke.mjs.
+
+The first Minikube API replacement was not injected because the injector leaf certificate had expired on 2026-11-27. The previous API remained available while the new pod failed startup. Restarting the injector renewed admission TLS, and restarting the API restored its required Vault configuration. The final API pod has two ready containers; the web pod has one. Vault remained initialized and unsealed, with the original cluster ID and recovery credentials.
+
+Hosted GitHub Actions is configured for backend checks, frontend lint/tests/build, and the isolated browser suite. A hosted run still requires a repository push. Automated browser coverage currently targets Chromium; public production ingress/TLS and other production-environment configuration remain external deployment tasks.

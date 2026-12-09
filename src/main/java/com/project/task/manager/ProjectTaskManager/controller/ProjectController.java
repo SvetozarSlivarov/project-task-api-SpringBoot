@@ -4,6 +4,7 @@ import com.project.task.manager.ProjectTaskManager.security.AppUserPrincipal;
 import com.project.task.manager.ProjectTaskManager.service.ProjectService;
 import com.project.task.manager.ProjectTaskManager.web.dto.*;
 import jakarta.validation.Valid;
+
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -28,8 +29,8 @@ public class ProjectController {
 
     @PostMapping
     public ResponseEntity<ProjectResponse> create(
-        @AuthenticationPrincipal AppUserPrincipal principal,
-        @Valid @RequestBody CreateProjectRequest request
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @Valid @RequestBody CreateProjectRequest request
     ) {
         ProjectResponse response = projectService.createProject(principal.getId(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -37,52 +38,52 @@ public class ProjectController {
 
     @GetMapping
     public PageResponse<ProjectResponse> list(
-        @AuthenticationPrincipal AppUserPrincipal principal,
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "20") int size
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
     ) {
         Pageable pageable = PageRequest.of(
-            Math.max(page, 0),
-            Math.min(Math.max(size, 1), MAX_PAGE_SIZE),
-            Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by(Sort.Direction.DESC, "id"))
+                Math.max(page, 0),
+                Math.min(Math.max(size, 1), MAX_PAGE_SIZE),
+                Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by(Sort.Direction.DESC, "id"))
         );
         return PageResponse.from(
-            projectService.listMyProjects(principal.getId(), pageable),
-            response -> response
+                projectService.listMyProjects(principal.getId(), pageable),
+                response -> response
         );
     }
 
     @GetMapping("/{projectId}")
     public ProjectResponse get(
-        @AuthenticationPrincipal AppUserPrincipal principal,
-        @PathVariable Long projectId
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @PathVariable Long projectId
     ) {
         return projectService.getVisibleProject(principal.getId(), projectId);
     }
 
     @PutMapping("/{projectId}")
     public ProjectResponse update(
-        @AuthenticationPrincipal AppUserPrincipal principal,
-        @PathVariable Long projectId,
-        @Valid @RequestBody UpdateProjectRequest request,
-        @RequestHeader(value = "If-Match", required = false) String ifMatch
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @PathVariable Long projectId,
+            @Valid @RequestBody UpdateProjectRequest request,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch
     ) {
         return projectService.updateProject(principal.getId(), projectId, request, ifMatch);
     }
 
     @GetMapping("/{projectId}/summary")
     public ProjectSummaryResponse summary(
-        @AuthenticationPrincipal AppUserPrincipal principal,
-        @PathVariable Long projectId
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @PathVariable Long projectId
     ) {
         return projectService.getSummary(principal.getId(), projectId);
     }
 
     @DeleteMapping("/{projectId}")
     public ResponseEntity<Void> delete(
-        @AuthenticationPrincipal AppUserPrincipal principal,
-        @PathVariable Long projectId,
-        @RequestHeader(value = "If-Match", required = false) String ifMatch
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @PathVariable Long projectId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch
     ) {
         projectService.deleteProject(principal.getId(), projectId, ifMatch);
         return ResponseEntity.noContent().build();
@@ -90,17 +91,17 @@ public class ProjectController {
 
     @GetMapping("/{projectId}/members")
     public List<ProjectMemberResponse> listMembers(
-        @AuthenticationPrincipal AppUserPrincipal principal,
-        @PathVariable Long projectId
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @PathVariable Long projectId
     ) {
         return projectService.listMembers(principal.getId(), projectId);
     }
 
     @PostMapping("/{projectId}/members")
     public ResponseEntity<ProjectMemberResponse> addMember(
-        @AuthenticationPrincipal AppUserPrincipal principal,
-        @PathVariable Long projectId,
-        @Valid @RequestBody AddMemberRequest request
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @PathVariable Long projectId,
+            @Valid @RequestBody AddMemberRequest request
     ) {
         ProjectMemberResponse member = projectService.addMember(principal.getId(), projectId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(member);
@@ -108,9 +109,9 @@ public class ProjectController {
 
     @DeleteMapping("/{projectId}/members/{userId}")
     public ResponseEntity<Void> removeMember(
-        @AuthenticationPrincipal AppUserPrincipal principal,
-        @PathVariable Long projectId,
-        @PathVariable Long userId
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            @PathVariable Long projectId,
+            @PathVariable Long userId
     ) {
         projectService.removeMember(principal.getId(), projectId, userId);
         return ResponseEntity.noContent().build();

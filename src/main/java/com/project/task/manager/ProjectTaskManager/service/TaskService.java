@@ -18,6 +18,7 @@ import com.project.task.manager.ProjectTaskManager.web.dto.UpdateTaskStatusReque
 import com.project.task.manager.ProjectTaskManager.web.error.ConflictException;
 import com.project.task.manager.ProjectTaskManager.web.error.BadRequestException;
 import com.project.task.manager.ProjectTaskManager.web.error.NotFoundException;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -39,11 +40,11 @@ public class TaskService {
     private final Clock clock;
 
     public TaskService(
-        TaskRepository taskRepository,
-        ProjectRepository projectRepository,
-        ProjectMemberRepository projectMemberRepository,
-        UserRepository userRepository,
-        Clock clock
+            TaskRepository taskRepository,
+            ProjectRepository projectRepository,
+            ProjectMemberRepository projectMemberRepository,
+            UserRepository userRepository,
+            Clock clock
     ) {
         this.taskRepository = taskRepository;
         this.projectRepository = projectRepository;
@@ -71,16 +72,16 @@ public class TaskService {
 
     @Transactional(readOnly = true)
     public Page<TaskResponse> listTasks(
-        Long callerId, Long projectId, TaskFilterRequest filters, String sort, Pageable pageable
+            Long callerId, Long projectId, TaskFilterRequest filters, String sort, Pageable pageable
     ) {
         Project project = loadVisibleProject(callerId, projectId);
         if (filters.dueDateFrom() != null && filters.dueDateTo() != null
-            && filters.dueDateFrom().isAfter(filters.dueDateTo())) {
+                && filters.dueDateFrom().isAfter(filters.dueDateTo())) {
             throw new BadRequestException("dueDateFrom must be on or before dueDateTo");
         }
         LocalDate today = LocalDate.now(clock.withZone(ZoneOffset.UTC));
         return taskRepository.findAll(TaskSpecifications.matching(project, filters, today, parseSort(sort)), pageable)
-            .map(task -> TaskResponse.from(task, today));
+                .map(task -> TaskResponse.from(task, today));
     }
 
     @Transactional(readOnly = true)
@@ -158,7 +159,7 @@ public class TaskService {
      */
     private Project loadVisibleProject(Long callerId, Long projectId) {
         Project project = projectRepository.findById(projectId)
-            .orElseThrow(() -> new NotFoundException("Project not found"));
+                .orElseThrow(() -> new NotFoundException("Project not found"));
         User caller = loadUser(callerId);
         if (!projectMemberRepository.existsByProjectAndUser(project, caller)) {
             throw new NotFoundException("Project not found");
@@ -168,7 +169,7 @@ public class TaskService {
 
     private Project loadVisibleProjectForUpdate(Long callerId, Long projectId) {
         Project project = projectRepository.findByIdForUpdate(projectId)
-            .orElseThrow(() -> new NotFoundException("Project not found"));
+                .orElseThrow(() -> new NotFoundException("Project not found"));
         if (!projectMemberRepository.existsByProjectAndUser(project, loadUser(callerId))) {
             throw new NotFoundException("Project not found");
         }
@@ -177,12 +178,12 @@ public class TaskService {
 
     private Task loadTask(Project project, Long taskId) {
         return taskRepository.findByIdAndProject(taskId, project)
-            .orElseThrow(() -> new NotFoundException("Task not found"));
+                .orElseThrow(() -> new NotFoundException("Task not found"));
     }
 
     private User loadUser(Long userId) {
         return userRepository.findById(userId)
-            .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
     private String normalizeDescription(String description) {

@@ -15,7 +15,16 @@ patches:
         value:
           name: SPRING_PROFILES_ACTIVE
           value: local
+  - target:
+      kind: Deployment
+      name: task-manager-web
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
 
 images:
   - name: task-manager-api
-    newTag: 0.0.1-f2aa67371bb9
+    newTag: 0.0.1-f5282a7957fe
+  - name: task-manager-web
+    newTag: 0.0.1-0fc7740bbb0c

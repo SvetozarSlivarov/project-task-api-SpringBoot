@@ -3,7 +3,13 @@ WORKDIR /app
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
 COPY src/ src/
-RUN --mount=type=cache,target=/root/.m2 --mount=type=secret,id=maven-settings,target=/root/.m2/settings.xml ./mvnw --batch-mode package -Dmaven.test.skip=true
+RUN --mount=type=cache,target=/root/.m2 --mount=type=secret,id=maven-settings,target=/run/secrets/maven-settings \
+    if [ -s /run/secrets/maven-settings ]; then \
+      ./mvnw --settings /run/secrets/maven-settings --batch-mode package -Dmaven.test.skip=true; \
+    else \
+      printf '<settings/>' > /tmp/build-maven-settings.xml; \
+      ./mvnw --settings /tmp/build-maven-settings.xml --batch-mode package -Dmaven.test.skip=true; \
+    fi
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app

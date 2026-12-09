@@ -6,10 +6,12 @@ import com.project.task.manager.ProjectTaskManager.repository.RefreshTokenReposi
 import com.project.task.manager.ProjectTaskManager.repository.UserRepository;
 import com.project.task.manager.ProjectTaskManager.security.JwtService;
 import com.project.task.manager.ProjectTaskManager.web.error.UnauthorizedException;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -38,7 +40,8 @@ public class TokenService {
     }
 
     // Only immutable values leave the transaction; JWT generation also happens before commit.
-    public record TokenPair(String accessToken, String refreshToken) {}
+    public record TokenPair(String accessToken, String refreshToken) {
+    }
 
     @Transactional
     public TokenPair issueTokens(Long userId) {
@@ -80,7 +83,9 @@ public class TokenService {
         tokens.deleteExpired(clock.instant());
     }
 
-    public long getRefreshTokenTtlSeconds() { return refreshTokenTtlSeconds; }
+    public long getRefreshTokenTtlSeconds() {
+        return refreshTokenTtlSeconds;
+    }
 
     private TokenPair issue(User user) {
         byte[] bytes = new byte[32];
@@ -94,8 +99,13 @@ public class TokenService {
         return new TokenPair(jwt.generateAccessToken(user.getId(), user.getEmail(), user.getAuthVersion()), raw);
     }
 
-    private User lockUser(Long id) { return users.findByIdForUpdate(id).orElseThrow(this::invalidToken); }
-    private UnauthorizedException invalidToken() { return new UnauthorizedException("Invalid or expired refresh token"); }
+    private User lockUser(Long id) {
+        return users.findByIdForUpdate(id).orElseThrow(this::invalidToken);
+    }
+
+    private UnauthorizedException invalidToken() {
+        return new UnauthorizedException("Invalid or expired refresh token");
+    }
 
     private String hash(String raw) {
         try {

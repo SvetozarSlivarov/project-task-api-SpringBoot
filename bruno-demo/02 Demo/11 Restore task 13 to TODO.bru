@@ -1,0 +1,45 @@
+meta {
+  name: Restore task 13 to TODO
+  type: http
+  seq: 11
+}
+
+patch {
+  url: http://127.0.0.1:18080/api/projects/4/tasks/13/status
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "TODO"
+  }
+}
+
+script:pre-request {
+  const token = bru.getVar("csrfToken");
+  if (!token) throw new Error("Run Setup: CSRF, Login, CSRF after login first.");
+  req.setHeader("X-XSRF-TOKEN", token);
+  const version = bru.getVar("taskVersion");
+  if (!Number.isInteger(version)) throw new Error("Run Read task 13 first.");
+  req.setHeader("If-Match", '"' + version + '"');
+}
+
+script:post-response {
+  if (res.getStatus() === 200) bru.setVar("taskVersion", res.getBody().version);
+}
+
+tests {
+  test("Expected HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Expected application behavior", function () {
+    expect(res.getBody().status).to.equal("TODO");
+    expect(res.getBody().overdue).to.equal(true);
+  });
+}
+
+docs {
+  Restores the original TODO status. Normal API edits still increase version and updatedAt.
+}

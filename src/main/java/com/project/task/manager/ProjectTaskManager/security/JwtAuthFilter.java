@@ -9,6 +9,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -31,9 +32,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(
-        HttpServletRequest request,
-        HttpServletResponse response,
-        FilterChain chain
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain chain
     ) throws ServletException, IOException {
         String token = extractFromCookie(request, "access_token");
         if (token != null) {
@@ -50,7 +51,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
                 AppUserPrincipal principal = new AppUserPrincipal(userId, email);
                 UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(principal, null, List.of());
+                        new UsernamePasswordAuthenticationToken(principal, null, List.of());
                 SecurityContextHolder.getContext().setAuthentication(auth);
             } catch (JwtException | NumberFormatException ignored) {
                 // invalid token — proceed unauthenticated
@@ -62,9 +63,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private String extractFromCookie(HttpServletRequest request, String name) {
         if (request.getCookies() == null) return null;
         return Arrays.stream(request.getCookies())
-            .filter(c -> name.equals(c.getName()))
-            .map(Cookie::getValue)
-            .findFirst()
-            .orElse(null);
+                .filter(c -> name.equals(c.getName()))
+                .map(Cookie::getValue)
+                .findFirst()
+                .orElse(null);
     }
 }

@@ -1,0 +1,29 @@
+<div class="page">
+  <a class="back-link" routerLink="/projects">← My Projects</a>
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading project" />
+  }
+  <app-error [message]="error()" [retryable]="true" (retry)="load()" />
+  @if (ws.project(); as project) {
+    <header class="workspace-header">
+      <div>
+        <span class="eyebrow">PROJECT WORKSPACE</span>
+        <h1>{{ project.name }}</h1>
+        <p class="muted">
+          {{ project.memberCount }} {{ project.memberCount === 1 ? 'member' : 'members' }}
+          <span class="dot">·</span> Owned by {{ project.ownerDisplayName }}
+        </p>
+      </div>
+      <span class="pill">{{ ws.owner() ? 'Owner' : 'Member' }}</span>
+    </header>
+    <nav class="project-tabs" aria-label="Project navigation">
+      <a routerLink="overview" routerLinkActive="active">Overview</a
+      ><a routerLink="tasks" routerLinkActive="active">Tasks</a
+      ><a routerLink="team" routerLinkActive="active">Team</a>
+      @if (ws.owner()) {
+        <a routerLink="settings" routerLinkActive="active">Settings</a>
+      }
+    </nav>
+    <router-outlet />
+  }
+</div>

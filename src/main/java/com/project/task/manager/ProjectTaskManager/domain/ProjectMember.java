@@ -11,8 +11,10 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "project_members",
-       uniqueConstraints = @UniqueConstraint(columnNames = {"project_id", "user_id"}))
-@Getter @Setter @NoArgsConstructor
+        uniqueConstraints = @UniqueConstraint(columnNames = {"project_id", "user_id"}))
+@Getter
+@Setter
+@NoArgsConstructor
 public class ProjectMember {
 
     @Id

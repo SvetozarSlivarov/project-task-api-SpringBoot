@@ -11,3 +11,4 @@ backups
 k8s
 
 .local-secrets
+frontend

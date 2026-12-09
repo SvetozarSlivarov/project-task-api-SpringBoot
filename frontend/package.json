@@ -1,0 +1,46 @@
+{
+  "name": "task-manager-web",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve --host 127.0.0.1 --proxy-config proxy.conf.json",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test --watch=false",
+    "lint": "eslint src",
+    "e2e": "playwright test",
+    "format": "prettier --write src e2e"
+  },
+  "private": true,
+  "packageManager": "npm@12.2.1",
+  "dependencies": {
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/forms": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "@angular/router": "22.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "@angular/material": "22.3.0",
+    "@angular/cdk": "22.3.0",
+    "@fontsource/inter": "5.2.8"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.0",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.0",
+    "vitest": "^4.0.8",
+    "@playwright/test": "1.65.1",
+    "@axe-core/playwright": "4.11.1",
+    "angular-eslint": "22.8.0",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.56.0"
+  },
+  "engines": {
+    "node": ">=24.15.0 <25"
+  }
+}

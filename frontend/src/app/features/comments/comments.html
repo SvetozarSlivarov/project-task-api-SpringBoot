@@ -1,0 +1,95 @@
+<section class="surface discussion">
+  <div class="section-header">
+    <h3>Discussion</h3>
+    <span class="pill">{{ data().totalElements }} comments</span>
+  </div>
+  <app-error [message]="error()" [retryable]="true" (retry)="load()" />
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading comments" />
+  } @else if (!data().content.length) {
+    <p class="muted">Start the conversation. Share an update or ask a question.</p>
+  }
+  @for (comment of data().content; track comment.id) {
+    <article class="comment">
+      <div class="comment-header">
+        <span class="avatar">{{ comment.authorDisplayName.slice(0, 1).toUpperCase() }}</span>
+        <div>
+          <strong>{{ comment.authorDisplayName }}</strong><span class="muted small"
+            >{{ comment.createdAt | date: 'medium'
+            }}{{ comment.updatedAt !== comment.createdAt ? ' · Edited' : '' }}</span
+          >
+        </div>
+        @if (comment.authorId === ws.auth.user()?.id) {
+          <div class="actions comment-actions">
+            <button
+              mat-button
+              [attr.aria-label]="'Edit comment by ' + comment.authorDisplayName"
+              (click)="edit(comment)"
+              [disabled]="busy()"
+            >
+              Edit</button
+            ><button
+              mat-button
+              [attr.aria-label]="'Delete comment by ' + comment.authorDisplayName"
+              (click)="remove(comment)"
+              [disabled]="busy()"
+            >
+              Delete
+            </button>
+          </div>
+        }
+      </div>
+      <p class="pre-wrap">{{ comment.content }}</p>
+    </article>
+  }
+  @if (editing(); as comment) {
+    <div class="comment-editor">
+      <h4>Edit your comment</h4>
+      @if (latest(); as current) {
+        <app-conflict
+          [draft]="{ Comment: editForm.getRawValue().content }"
+          [current]="{ Comment: current.content }"
+          (keep)="resolve(false)"
+          (reload)="resolve(true)"
+        />
+      }
+      <form [formGroup]="editForm" (ngSubmit)="save()">
+        <mat-form-field appearance="outline"
+          ><mat-label>Edit comment</mat-label
+          ><textarea matInput formControlName="content" rows="4" maxlength="10000"></textarea
+          ><mat-error>{{ message(editForm.controls.content) }}</mat-error></mat-form-field
+        >
+        <div class="actions">
+          <button mat-flat-button type="submit" [disabled]="busy() || !!latest()">
+            Save comment</button
+          ><button mat-button type="button" (click)="editing.set(null); latest.set(null)">
+            Cancel edit
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+  @if (data().totalPages > 1) {
+    <mat-paginator
+      aria-label="Discussion pages"
+      [length]="data().totalElements"
+      [pageIndex]="data().page"
+      [pageSize]="20"
+      [hidePageSize]="true"
+      (page)="load($event.pageIndex)"
+    />
+  }
+  <form class="new-comment" [formGroup]="form" (ngSubmit)="post()">
+    <mat-form-field appearance="outline"
+      ><mat-label>Add a comment</mat-label
+      ><textarea
+        matInput
+        formControlName="content"
+        rows="3"
+        maxlength="10000"
+        placeholder="Share an update with your team…"
+      ></textarea
+      ><mat-error>{{ message(form.controls.content) }}</mat-error></mat-form-field
+    ><button mat-flat-button type="submit" [disabled]="busy()">Post comment</button>
+  </form>
+</section>

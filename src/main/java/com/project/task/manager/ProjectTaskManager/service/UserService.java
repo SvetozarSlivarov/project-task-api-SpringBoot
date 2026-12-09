@@ -7,6 +7,7 @@ import com.project.task.manager.ProjectTaskManager.repository.UserRepository;
 import com.project.task.manager.ProjectTaskManager.web.dto.RegisterRequest;
 import com.project.task.manager.ProjectTaskManager.web.error.ConflictException;
 import com.project.task.manager.ProjectTaskManager.web.error.NotFoundException;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,13 +39,13 @@ public class UserService {
     @Transactional(readOnly = true)
     public User getById(Long id) {
         return userRepository.findById(id)
-            .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
     @Transactional(readOnly = true)
     public User lookupByEmail(String email) {
         return userRepository.findByEmail(normalizeEmail(email))
-            .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
     private String normalizeEmail(String email) {

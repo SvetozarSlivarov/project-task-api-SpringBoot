@@ -5,6 +5,8 @@ resources:
   - app/serviceaccount.yaml
   - app/deployment.yaml
   - app/service.yaml
+  - web/deployment.yaml
+  - web/service.yaml
   - mysql/pvc.yaml
   - mysql/statefulset.yaml
   - mysql/service.yaml

@@ -1,0 +1,53 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">YOUR WORK, TOGETHER</span>
+      <h1>My Projects</h1>
+      <p class="muted">A home for your team’s next great idea.</p>
+    </div>
+    <a mat-flat-button routerLink="/projects/new">+ New project</a>
+  </header>
+  <app-error [message]="error()" [retryable]="true" (retry)="reload()" />
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading projects" />
+  } @else if (!error() && data().content.length === 0) {
+    <section class="empty-state surface">
+      <div class="empty-symbol" aria-hidden="true">◇</div>
+      <h2>Your next project starts here</h2>
+      <p>Create a project to organize tasks and bring your team together.</p>
+      <a mat-flat-button routerLink="/projects/new">Create your first project</a>
+    </section>
+  } @else {
+    <p class="result-count">{{ data().totalElements }} projects</p>
+    <div class="project-grid">
+      @for (project of data().content; track project.id) {
+        <a class="project-card surface" [routerLink]="['/projects', project.id, 'overview']"
+          ><div class="card-top">
+            <span class="project-icon" aria-hidden="true">{{
+              project.name.slice(0, 1).toUpperCase()
+            }}</span><span class="pill">{{
+              project.ownerId === auth.user()?.id ? 'Owner' : 'Member'
+            }}</span>
+          </div>
+          <h2>{{ project.name }}</h2>
+          <p class="project-description">{{ project.description || 'No description yet.' }}</p>
+          <div class="card-bottom">
+            <span
+              >{{ project.memberCount }}
+              {{ project.memberCount === 1 ? 'member' : 'members' }}</span
+            ><span>{{ project.updatedAt | date: 'MMM d' }}</span>
+          </div>
+          <p class="small muted">Owned by {{ project.ownerDisplayName }}</p></a
+        >
+      }
+    </div>
+    <mat-paginator
+      aria-label="Project pages"
+      [length]="data().totalElements"
+      [pageIndex]="data().page"
+      [pageSize]="12"
+      [hidePageSize]="true"
+      (page)="page($event.pageIndex)"
+    />
+  }
+</div>

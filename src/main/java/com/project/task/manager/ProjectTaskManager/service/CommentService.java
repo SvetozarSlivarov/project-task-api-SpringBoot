@@ -16,6 +16,7 @@ import com.project.task.manager.ProjectTaskManager.web.dto.CreateCommentRequest;
 import com.project.task.manager.ProjectTaskManager.web.dto.UpdateCommentRequest;
 import com.project.task.manager.ProjectTaskManager.web.error.ForbiddenException;
 import com.project.task.manager.ProjectTaskManager.web.error.NotFoundException;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -31,11 +32,11 @@ public class CommentService {
     private final UserRepository userRepository;
 
     public CommentService(
-        CommentRepository commentRepository,
-        TaskRepository taskRepository,
-        ProjectRepository projectRepository,
-        ProjectMemberRepository projectMemberRepository,
-        UserRepository userRepository
+            CommentRepository commentRepository,
+            TaskRepository taskRepository,
+            ProjectRepository projectRepository,
+            ProjectMemberRepository projectMemberRepository,
+            UserRepository userRepository
     ) {
         this.commentRepository = commentRepository;
         this.taskRepository = taskRepository;
@@ -64,7 +65,7 @@ public class CommentService {
 
     @Transactional
     public CommentResponse updateComment(
-        Long callerId, Long projectId, Long taskId, Long commentId, UpdateCommentRequest request, String ifMatch
+            Long callerId, Long projectId, Long taskId, Long commentId, UpdateCommentRequest request, String ifMatch
     ) {
         Task task = loadVisibleTask(callerId, projectId, taskId, true);
         Comment comment = loadComment(task, commentId);
@@ -87,17 +88,17 @@ public class CommentService {
 
     private Task loadVisibleTask(Long callerId, Long projectId, Long taskId, boolean forUpdate) {
         Project project = (forUpdate ? projectRepository.findByIdForUpdate(projectId) : projectRepository.findById(projectId))
-            .orElseThrow(() -> new NotFoundException("Project not found"));
+                .orElseThrow(() -> new NotFoundException("Project not found"));
         if (!projectMemberRepository.existsByProjectAndUser(project, loadUser(callerId))) {
             throw new NotFoundException("Project not found");
         }
         return taskRepository.findByIdAndProject(taskId, project)
-            .orElseThrow(() -> new NotFoundException("Task not found"));
+                .orElseThrow(() -> new NotFoundException("Task not found"));
     }
 
     private Comment loadComment(Task task, Long commentId) {
         return commentRepository.findByIdAndTask(commentId, task)
-            .orElseThrow(() -> new NotFoundException("Comment not found"));
+                .orElseThrow(() -> new NotFoundException("Comment not found"));
     }
 
     private void requireAuthor(Comment comment, Long callerId) {
@@ -108,6 +109,6 @@ public class CommentService {
 
     private User loadUser(Long userId) {
         return userRepository.findById(userId)
-            .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
 }

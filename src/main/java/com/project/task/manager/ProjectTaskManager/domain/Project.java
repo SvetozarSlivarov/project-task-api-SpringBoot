@@ -13,7 +13,9 @@ import java.util.List;
 
 @Entity
 @Table(name = "projects")
-@Getter @Setter @NoArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
 public class Project {
 
     @Id

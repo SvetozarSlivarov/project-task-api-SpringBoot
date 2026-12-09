@@ -8,6 +8,7 @@ import com.project.task.manager.ProjectTaskManager.web.dto.TaskFilterRequest;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
+
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -18,7 +19,8 @@ import java.util.Locale;
 
 final class TaskSpecifications {
 
-    private TaskSpecifications() {}
+    private TaskSpecifications() {
+    }
 
     static Specification<Task> matching(Project project, TaskFilterRequest filters, LocalDate today, Sort.Order sort) {
         return (root, query, cb) -> {
@@ -42,17 +44,17 @@ final class TaskSpecifications {
             if (filters.overdue() != null) {
                 // The explicit null check makes the negation include undated tasks.
                 Predicate overdue = cb.and(
-                    cb.isNotNull(root.get("dueDate")),
-                    cb.lessThan(root.get("dueDate"), today),
-                    cb.notEqual(root.get("status"), TaskStatus.DONE)
+                        cb.isNotNull(root.get("dueDate")),
+                        cb.lessThan(root.get("dueDate"), today),
+                        cb.notEqual(root.get("status"), TaskStatus.DONE)
                 );
                 predicates.add(filters.overdue() ? overdue : cb.not(overdue));
             }
             if (filters.search() != null && !filters.search().isBlank()) {
                 String pattern = "%" + escapeLike(filters.search().trim().toLowerCase(Locale.ROOT)) + "%";
                 predicates.add(cb.or(
-                    cb.like(cb.lower(root.get("title")), pattern, '!'),
-                    cb.like(cb.lower(root.get("description")), pattern, '!')
+                        cb.like(cb.lower(root.get("title")), pattern, '!'),
+                        cb.like(cb.lower(root.get("description")), pattern, '!')
                 ));
             }
 
@@ -64,9 +66,9 @@ final class TaskSpecifications {
                     orders.add(cb.asc(cb.<Integer>selectCase().when(cb.isNull(value), 1).otherwise(0)));
                 } else if (sort.getProperty().equals("priority")) {
                     value = cb.<Integer>selectCase()
-                        .when(cb.equal(root.get("priority"), TaskPriority.LOW), 0)
-                        .when(cb.equal(root.get("priority"), TaskPriority.MEDIUM), 1)
-                        .otherwise(2);
+                            .when(cb.equal(root.get("priority"), TaskPriority.LOW), 0)
+                            .when(cb.equal(root.get("priority"), TaskPriority.MEDIUM), 1)
+                            .otherwise(2);
                 } else if (sort.getProperty().equals("title")) {
                     value = cb.lower(root.get("title"));
                 }

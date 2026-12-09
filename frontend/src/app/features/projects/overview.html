@@ -1,0 +1,66 @@
+<header class="section-header">
+  <div>
+    <h2>Project overview</h2>
+    <p class="muted">A clear view of where things stand.</p>
+  </div>
+  <a mat-flat-button [routerLink]="['/projects', ws.id, 'tasks', 'new']">+ New task</a>
+</header>
+<app-error [message]="error()" [retryable]="true" (retry)="load()" />
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading summary" />
+}
+@if (summary(); as s) {
+  <div class="summary-grid">
+    <a class="surface stat-card" [routerLink]="['/projects', ws.id, 'tasks']"
+      ><span class="muted">Total tasks</span><strong>{{ s.totalTasks }}</strong
+      ><span class="stat-foot">View all tasks →</span></a
+    ><a
+      class="surface stat-card"
+      [routerLink]="['/projects', ws.id, 'tasks']"
+      [queryParams]="{ status: 'DONE' }"
+      ><span class="muted">Completed</span><strong class="green-text">{{ s.completedTasks }}</strong
+      ><span class="stat-foot">Finished work →</span></a
+    ><a
+      class="surface stat-card"
+      [routerLink]="['/projects', ws.id, 'tasks']"
+      [queryParams]="{ overdue: 'true' }"
+      ><span class="muted">Overdue</span><strong class="red-text">{{ s.overdueTasks }}</strong
+      ><span class="stat-foot">Needs attention →</span></a
+    >
+    <div class="surface stat-card">
+      <span class="muted">My open tasks</span><strong>{{ s.myOpenTasks }}</strong
+      ><span class="stat-foot">Assigned to you, unfinished</span>
+    </div>
+    <div class="surface stat-card">
+      <span class="muted">Without a due date</span><strong>{{ s.undatedTasks }}</strong
+      ><span class="stat-foot">No date set</span>
+    </div>
+  </div>
+  <div class="overview-grid">
+    <section class="surface">
+      <div class="section-header">
+        <h3>Completion</h3>
+        <strong class="completion-value">{{ ratio }}%</strong>
+      </div>
+      <mat-progress-bar mode="determinate" [value]="ratio" aria-label="Project completion" />
+      <p class="muted">{{ s.completedTasks }} of {{ s.totalTasks }} tasks completed</p>
+    </section>
+    <section class="surface">
+      <h3>About this project</h3>
+      <p class="pre-wrap">
+        {{ ws.project()?.description || 'Add a description to give your team a little context.' }}
+      </p>
+      <dl class="metadata">
+        <div>
+          <dt>Created</dt>
+          <dd>{{ ws.project()?.createdAt | date: 'mediumDate' }}</dd>
+        </div>
+        <div>
+          <dt>Owner</dt>
+          <dd>{{ ws.project()?.ownerDisplayName }}</dd>
+        </div>
+      </dl>
+      <a mat-button [routerLink]="['/projects', ws.id, 'team']">Meet the team →</a>
+    </section>
+  </div>
+}

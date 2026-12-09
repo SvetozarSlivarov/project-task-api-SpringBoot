@@ -41,37 +41,37 @@ public class GlobalExceptionHandler {
             fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
         }
         return ResponseEntity
-            .status(HttpStatus.BAD_REQUEST)
-            .body(ApiError.of("VALIDATION_FAILED", "Request validation failed", fieldErrors));
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiError.of("VALIDATION_FAILED", "Request validation failed", fieldErrors));
     }
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiError> handleBadCredentials(BadCredentialsException ex) {
         return ResponseEntity
-            .status(HttpStatus.UNAUTHORIZED)
-            .body(ApiError.of("INVALID_CREDENTIALS", "Invalid email or password"));
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(ApiError.of("INVALID_CREDENTIALS", "Invalid email or password"));
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleInvalidParameter(MethodArgumentTypeMismatchException ex) {
         return ResponseEntity
-            .status(HttpStatus.BAD_REQUEST)
-            .body(ApiError.of("VALIDATION_FAILED", "Invalid request parameter",
-                Map.of(ex.getName(), "Invalid value")));
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiError.of("VALIDATION_FAILED", "Invalid request parameter",
+                        Map.of(ex.getName(), "Invalid value")));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleInvalidBody(HttpMessageNotReadableException ex) {
         return ResponseEntity
-            .status(HttpStatus.BAD_REQUEST)
-            .body(ApiError.of("BAD_REQUEST", "Request body is missing or invalid"));
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiError.of("BAD_REQUEST", "Request body is missing or invalid"));
     }
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiError> handleApiException(ApiException ex) {
         return ResponseEntity
-            .status(ex.getStatus())
-            .body(ApiError.of(ex.getCode(), ex.getMessage()));
+                .status(ex.getStatus())
+                .body(ApiError.of(ex.getCode(), ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)
@@ -79,11 +79,11 @@ public class GlobalExceptionHandler {
         if (ex instanceof ErrorResponse error) {
             int status = error.getStatusCode().value();
             return ResponseEntity.status(error.getStatusCode())
-                .body(ApiError.of(status == 400 ? "BAD_REQUEST" : "HTTP_" + status, "Request cannot be processed"));
+                    .body(ApiError.of(status == 400 ? "BAD_REQUEST" : "HTTP_" + status, "Request cannot be processed"));
         }
         log.error("Unhandled API exception", ex);
         return ResponseEntity
-            .status(HttpStatus.INTERNAL_SERVER_ERROR)
-            .body(ApiError.of("INTERNAL_ERROR", "An unexpected error occurred"));
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiError.of("INTERNAL_ERROR", "An unexpected error occurred"));
     }
 }

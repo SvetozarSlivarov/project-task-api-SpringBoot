@@ -4,6 +4,7 @@ import java.util.Locale;
 
 import com.project.task.manager.ProjectTaskManager.domain.User;
 import com.project.task.manager.ProjectTaskManager.repository.UserRepository;
+
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -21,7 +22,7 @@ public class AppUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(username.trim().toLowerCase(Locale.ROOT))
-            .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
         return new AppUserPrincipal(user);
     }
 }

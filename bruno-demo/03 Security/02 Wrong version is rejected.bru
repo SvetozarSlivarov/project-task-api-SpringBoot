@@ -1,0 +1,41 @@
+meta {
+  name: Wrong version is rejected
+  type: http
+  seq: 2
+}
+
+patch {
+  url: http://127.0.0.1:18080/api/projects/4/tasks/13/status
+  body: json
+  auth: none
+}
+
+headers {
+  If-Match: "999999999"
+}
+
+body:json {
+  {
+    "status": "DONE"
+  }
+}
+
+script:pre-request {
+  const token = bru.getVar("csrfToken");
+  if (!token) throw new Error("Run Setup: CSRF, Login, CSRF after login first.");
+  req.setHeader("X-XSRF-TOKEN", token);
+}
+
+tests {
+  test("Expected HTTP 412", function () {
+    expect(res.getStatus()).to.equal(412);
+  });
+
+  test("Expected application behavior", function () {
+    expect(res.getBody().code).to.equal("PRECONDITION_FAILED");
+  });
+}
+
+docs {
+  This literal version deliberately differs from the current version. HTTP 412 is expected.
+}

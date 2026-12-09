@@ -2,6 +2,8 @@
 
 A REST API for managing projects, tasks, and team collaboration, built with Spring Boot 3.4, MySQL, Flyway, and Spring Security.
 
+The English Angular + TypeScript web interface lives in [frontend/](frontend/README.md). It covers accounts, projects, membership, tasks, the status board, discussion, and project summaries. See [the frontend guide](docs/FRONTEND.md) for startup and deployment.
+
 ## Prerequisites
 
 | Tool | Version |

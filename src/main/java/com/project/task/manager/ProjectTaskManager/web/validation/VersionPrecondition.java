@@ -1,9 +1,13 @@
 package com.project.task.manager.ProjectTaskManager.web.validation;
+
 import com.project.task.manager.ProjectTaskManager.web.error.ApiException;
+
 import org.springframework.http.HttpStatus;
 
 public final class VersionPrecondition {
-    private VersionPrecondition() {}
+    private VersionPrecondition() {
+    }
+
     public static void requireMatch(String value, long version) {
         if (value == null || value.isBlank()) {
             throw new ApiException(HttpStatus.PRECONDITION_REQUIRED, "PRECONDITION_REQUIRED", "Send If-Match with the quoted resource version");

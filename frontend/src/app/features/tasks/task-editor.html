@@ -1,0 +1,84 @@
+<a
+  class="back-link"
+  [routerLink]="taskId ? ['/projects', ws.id, 'tasks', taskId] : ['/projects', ws.id, 'tasks']"
+  >← {{ taskId ? 'Task details' : 'Tasks' }}</a
+>
+<div class="editor-wrap">
+  <header class="section-header">
+    <div>
+      <span class="eyebrow">{{ taskId ? 'REFINE THE DETAILS' : 'THE NEXT STEP' }}</span>
+      <h2>{{ taskId ? 'Edit task' : 'Create a task' }}</h2>
+      <p class="muted">
+        {{
+          taskId
+            ? 'Keep the details clear and the team aligned.'
+            : 'New tasks start in To do. You can change the status after creating it.'
+        }}
+      </p>
+    </div>
+  </header>
+  <app-error [message]="error()" [retryable]="!!taskId && !original()" (retry)="load()" />
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading task" />
+  } @else {
+    @if (latest(); as current) {
+      <app-conflict
+        [draft]="draftDisplay()"
+        [current]="display(current)"
+        (keep)="resolve(false)"
+        (reload)="resolve(true)"
+      />
+    }
+    <form class="surface editor-form" [formGroup]="form" (ngSubmit)="save()">
+      <mat-form-field appearance="outline"
+        ><mat-label>Task title</mat-label
+        ><input matInput formControlName="title" maxlength="300" /><mat-error>{{
+          message(form.controls.title)
+        }}</mat-error></mat-form-field
+      ><mat-form-field appearance="outline"
+        ><mat-label>Description</mat-label
+        ><textarea matInput formControlName="description" rows="6" maxlength="10000"></textarea
+        ><mat-error>{{ message(form.controls.description) }}</mat-error></mat-form-field
+      >
+      <div class="form-grid">
+        <mat-form-field appearance="outline"
+          ><mat-label>Priority</mat-label
+          ><mat-select formControlName="priority">
+            @for (priority of priorities; track priority) {
+              <mat-option [value]="priority">{{
+                priority.slice(0, 1) + priority.slice(1).toLowerCase()
+              }}</mat-option>
+            }
+          </mat-select></mat-form-field
+        ><mat-form-field appearance="outline"
+          ><mat-label>Assignee</mat-label
+          ><mat-select formControlName="assigneeId"
+            ><mat-option [value]="null">Unassigned</mat-option>
+            @for (member of ws.members(); track member.userId) {
+              <mat-option [value]="member.userId">{{ member.displayName }}</mat-option>
+            }
+          </mat-select></mat-form-field
+        ><mat-form-field appearance="outline"
+          ><mat-label>Due date</mat-label
+          ><input matInput type="date" formControlName="dueDate" /><mat-hint
+            >Optional calendar date</mat-hint
+          ></mat-form-field
+        >
+      </div>
+      <div class="actions">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="busy() || !!latest() || (!!taskId && !original())"
+        >
+          {{ busy() ? 'Saving…' : taskId ? 'Save changes' : 'Create task' }}</button><a
+          mat-button
+          [routerLink]="
+            taskId ? ['/projects', ws.id, 'tasks', taskId] : ['/projects', ws.id, 'tasks']
+          "
+          >Cancel</a
+        >
+      </div>
+    </form>
+  }
+</div>

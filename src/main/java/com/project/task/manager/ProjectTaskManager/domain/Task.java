@@ -14,7 +14,9 @@ import java.util.List;
 
 @Entity
 @Table(name = "tasks")
-@Getter @Setter @NoArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
 public class Task {
 
     @Id

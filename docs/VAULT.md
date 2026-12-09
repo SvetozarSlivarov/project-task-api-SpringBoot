@@ -45,6 +45,21 @@ For the established local release, use a pinned chart version and client-side up
 helm --kube-context task-manager upgrade task-manager-vault hashicorp/vault   --version 0.34.1 --namespace vault --reuse-values --server-side=false   -f k8s/vault/values-local.yaml
 ```
 
+## Injector admission TLS
+
+The injector's admission-webhook certificate is separate from the Vault server's TLS certificate and recovery credentials. On 2026-11-30 its leaf certificate had expired, so Kubernetes failed open for the Ignore-policy webhook and created an API pod without injection. The API then refused to start because its required /vault/secrets/application.properties was absent. The previous ready API pod continued serving during the failed rollout.
+
+If a new API pod lacks the Vault init/sidecar containers, inspect the injector and API-server webhook errors. For this certificate-expiry case, restarting the injector regenerated admission TLS and updated the webhook CA bundle. Wait for readiness before recreating the API pod:
+
+```bash
+kubectl --context task-manager -n vault rollout restart deployment/task-manager-vault-agent-injector
+kubectl --context task-manager -n vault rollout status deployment/task-manager-vault-agent-injector
+kubectl --context task-manager -n task-manager rollout restart deployment/task-manager-api
+kubectl --context task-manager -n task-manager rollout status deployment/task-manager-api
+```
+
+Verify that the API has both application and Vault sidecar containers ready. This procedure does not rotate the Vault unseal key or administrative token. Keep the required Spring config import mandatory so missing injection remains a startup failure.
+
 ## Namespace migration
 
 The migration stops Vault before copying its encrypted file storage. It preserves the existing Vault cluster identity, policies, secrets, unseal key, and administrative token. The destination server is restored from that storage and is not initialized as a new Vault dataset.

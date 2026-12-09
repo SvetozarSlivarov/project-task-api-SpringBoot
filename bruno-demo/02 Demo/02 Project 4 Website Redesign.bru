@@ -1,0 +1,22 @@
+meta {
+  name: Project 4 Website Redesign
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://127.0.0.1:18080/api/projects/4
+  body: none
+  auth: none
+}
+
+tests {
+  test("Expected HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Expected application behavior", function () {
+    expect(res.getBody().id).to.equal(4);
+    expect(res.getBody().name).to.equal("Website Redesign");
+  });
+}

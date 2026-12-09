@@ -47,3 +47,18 @@ k8s/**/tls/
 *.p12
 
 /.local-secrets/
+
+# Local Bruno login contains the existing demo account password
+/bruno-demo/01 Setup/02 Login.bru
+
+### Angular frontend
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+
+### Python tooling
+__pycache__/
+*.pyc

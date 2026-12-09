@@ -85,7 +85,7 @@ public class SecurityConfig {
     @Bean
     public FilterRegistrationBean<JwtAuthFilter> jwtRegistration(JwtAuthFilter filter) {
         var registration = new FilterRegistrationBean<>(filter);
-        registration.setEnabled(false); // The filter runs only inside Spring Security's chain.
+        registration.setEnabled(false);
         return registration;
     }
 

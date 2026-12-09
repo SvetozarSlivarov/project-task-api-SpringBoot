@@ -1,0 +1,101 @@
+<main class="auth-layout">
+  <aside class="auth-story">
+    <a class="brand" routerLink="/login"
+      ><span class="brand-mark" aria-hidden="true">✓</span>Task Manager</a
+    >
+    <div>
+      <span class="eyebrow">FROM IDEAS TO DONE</span>
+      <h1>Good work starts<br />with a clear plan.</h1>
+      <p>
+        Bring your projects, people, and priorities together. Make room for the work that matters.
+      </p>
+      <div class="story-board" aria-hidden="true">
+        <div>
+          <span class="tiny-dot"></span>Plan the next step <span class="story-tag">To do</span>
+        </div>
+        <div>
+          <span class="tiny-dot blue"></span>Build something meaningful
+          <span class="story-tag">In progress</span>
+        </div>
+        <div>
+          <span class="tiny-dot green"></span>Celebrate the progress
+          <span class="story-tag">Done</span>
+        </div>
+      </div>
+    </div>
+    <span class="muted">A shared workspace for your team.</span>
+  </aside>
+  <section class="auth-form-wrap">
+    <div class="auth-form">
+      <span class="eyebrow">YOUR WORKSPACE AWAITS</span>
+      <h2>{{ register ? 'Create your account' : 'Welcome back' }}</h2>
+      <p class="muted">
+        {{
+          register
+            ? 'A clear place for everything you’re working on.'
+            : 'Log in to pick up where you left off.'
+        }}
+      </p>
+      @if (success()) {
+        <p class="success-banner" role="status">{{ success() }}</p>
+      }
+      <app-error [message]="error()" />
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (register) {
+          <mat-form-field appearance="outline"
+            ><mat-label>Display name</mat-label
+            ><input
+              matInput
+              formControlName="displayName"
+              autocomplete="name"
+              maxlength="100"
+            /><mat-error>{{ message(form.controls.displayName) }}</mat-error></mat-form-field
+          >
+        }
+        <mat-form-field appearance="outline"
+          ><mat-label>Email</mat-label
+          ><input
+            matInput
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            maxlength="255"
+          /><mat-error>{{ message(form.controls.email) }}</mat-error></mat-form-field
+        >
+        <mat-form-field appearance="outline"
+          ><mat-label>Password</mat-label
+          ><input
+            matInput
+            type="password"
+            formControlName="password"
+            [autocomplete]="register ? 'new-password' : 'current-password'"
+          /><mat-error>{{ message(form.controls.password) }}</mat-error></mat-form-field
+        >
+        @if (register) {
+          <mat-form-field appearance="outline"
+            ><mat-label>Confirm password</mat-label
+            ><input
+              matInput
+              type="password"
+              formControlName="confirmPassword"
+              autocomplete="new-password"
+            /><mat-error>{{ message(form.controls.confirmPassword) }}</mat-error></mat-form-field
+          >
+          @if (form.hasError('mismatch') && form.controls.confirmPassword.touched) {
+            <p class="field-error">Passwords must match.</p>
+          }
+          <p class="muted small">Use at least 8 characters and at most 72 UTF-8 bytes.</p>
+        }
+        <button mat-flat-button type="submit" class="full-width" [disabled]="busy()">
+          {{ busy() ? 'Please wait…' : register ? 'Create account' : 'Log in' }}
+        </button>
+      </form>
+      <p class="auth-switch">
+        {{ register ? 'Already have an account?' : 'New to Task Manager?' }}
+        <a [routerLink]="register ? '/login' : '/register'">{{
+          register ? 'Log in' : 'Create an account'
+        }}</a>
+      </p>
+    </div>
+  </section>
+</main>

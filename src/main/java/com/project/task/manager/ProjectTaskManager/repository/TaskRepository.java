@@ -6,6 +6,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
@@ -30,8 +32,14 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
     Summary summarize(@Param("projectId") Long projectId, @Param("callerId") Long callerId, @Param("today") LocalDate today);
 
 
+    @Override
+    @EntityGraph(attributePaths = {"createdBy", "assignee"})
+    Page<Task> findAll(Specification<Task> specification, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"createdBy", "assignee"})
     Optional<Task> findByIdAndProject(Long id, Project project);
 
+    @EntityGraph(attributePaths = {"createdBy", "assignee"})
     Page<Task> findAllByProject(Project project, Pageable pageable);
 
     long countByProject(Project project);

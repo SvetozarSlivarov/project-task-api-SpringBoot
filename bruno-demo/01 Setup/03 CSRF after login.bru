@@ -1,0 +1,25 @@
+meta {
+  name: CSRF after login
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://127.0.0.1:18080/api/csrf
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.getStatus() === 200) bru.setVar("csrfToken", res.getBody().token);
+}
+
+tests {
+  test("Expected HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Expected application behavior", function () {
+    expect(res.getBody().token).to.be.a("string").and.not.empty;
+  });
+}
